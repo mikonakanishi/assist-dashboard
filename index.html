@@ -95,7 +95,7 @@ const CONFIG = {
   SUBTITLE: 'アシスト営業の月次サマリー',
   SHEET_ID: '1Ur39qZ-gjfgRCirOnPmMu4DDSYZQuagYwXaVlZmzKyo', // 回答スプレッドシートのID
   RESPONSES_GID: '110920360',  // 「フォームの回答 1」タブのgid
-  MASTER_GID: '270874798',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
+  MASTER_GID: '',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
   REFRESH_SEC: 60,             // 自動更新の間隔(秒)
   SHOW_AMOUNT: true,           // 金額を表示するか
   SHOW_CONTRACT_LINK: true,    // 個人画面に契約書面リンクを出すか
@@ -145,10 +145,22 @@ function parseDate(s) {
   const m = half(s).match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
   return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
 }
+// 「実績カウント月」の値(2026/11、2026年11月、2026/11/05、11月 など)を 'YYYY-MM' にする。年がなければ提出日時から補う。
+function parseMonth(s, ref) {
+  const t = half(s).trim(); if (!t) return '';
+  let m = t.match(/(\d{4})\s*[年\/\-.]\s*(\d{1,2})/) || t.match(/^(\d{4})(\d{2})$/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return m[1] + '-' + String(+m[2]).padStart(2, '0');
+  m = t.match(/^(\d{1,2})\s*月?$/);
+  if (!m || +m[1] < 1 || +m[1] > 12) return '';
+  const mo = +m[1], base = ref || new Date();
+  let y = base.getFullYear(); const diff = mo - (base.getMonth() + 1);
+  if (diff > 6) y--; else if (diff < -6) y++;
+  return y + '-' + String(mo).padStart(2, '0');
+}
 function buildRows(table) {
   const head = (table[0] || []).map(h => String(h).trim());
   const ix = k => head.findIndex(h => h.includes(k));
-  const c = { ts: ix('タイムスタンプ'), id: ix('社員番号'), date: ix('報告日'), content: ix('アシスト内容'),
+  const c = { ts: ix('タイムスタンプ'), id: ix('社員番号'), date: ix('実績カウント月') >= 0 ? ix('実績カウント月') : ix('報告日'), content: ix('アシスト内容'),
     io: ix('社内外'), size: ix('サイズ'), amt: ix('アシスト金額'), detail: ix('アシスト詳細'), link: ix('契約書面') };
   if (c.id < 0 || c.content < 0) throw new Error('回答シートの見出し(社員番号・アシスト内容)が読み取れません。シートの共有設定とgidを確認してください。');
   const g = (r, i) => (i >= 0 ? (r[i] || '').trim() : '');
@@ -156,12 +168,14 @@ function buildRows(table) {
   for (const r of table.slice(1)) {
     const id = normId(g(r, c.id)), content = g(r, c.content).replace(/輛/g, '輌');
     if (!id && !content) continue;
-    const dt = parseDate(g(r, c.date)) || parseDate(g(r, c.ts));
+    // dt = 提出日時(表示・並び順用)、ym = 集計する月(実績カウント月を優先。空・解釈不能なら提出日時の月)
+    const ts = parseDate(g(r, c.ts));
+    const dt = ts || parseDate(g(r, c.date));
+    const ym = parseMonth(g(r, c.date), ts) || (dt ? dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') : '');
     const amt = Number(half(g(r, c.amt)).replace(/[^\d.-]/g, '')) || 0;
     rows.push({
       id, content: content || '(未入力)', io: g(r, c.io), size: g(r, c.size), amt,
-      detail: g(r, c.detail), link: g(r, c.link), dt,
-      ym: dt ? dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') : ''
+      detail: g(r, c.detail), link: g(r, c.link), dt, ym
     });
   }
   return rows.sort((a, b) => (b.dt || 0) - (a.dt || 0));
