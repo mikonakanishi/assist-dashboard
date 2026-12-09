@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バリューチェーン実績</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --sub:#667385; --line:#e3e8ee;
+  --accent:#0f766e; --accent-soft:#d9f0ed; --accent2:#b45309; --warn:#b91c1c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px}
+header{padding:24px 0 8px}
+h1{margin:0;font-size:22px}
+.subtitle{color:var(--sub);margin:2px 0 0;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0}
+.tabs{display:flex;gap:4px;background:#e8edf2;padding:4px;border-radius:10px}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:8px;font:inherit;color:var(--sub);cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.month{display:flex;align-items:center;gap:6px}
+.month button,.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.month select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font:inherit}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.meta{display:flex;gap:10px;align-items:center;color:var(--sub);font-size:12px;margin-bottom:8px;flex-wrap:wrap}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.notice.err{background:#fef2f2;border-color:#fecaca;color:var(--warn)}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .l{color:var(--sub);font-size:12px}
+.kpi .v{font-size:26px;font-weight:700;margin-top:2px}
+.kpi .s{color:var(--sub);font-size:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
+h2{font-size:15px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.row .t{height:10px;background:#eef2f6;border-radius:5px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.row .n{text-align:right;white-space:nowrap;color:var(--sub)}
+.row .n b{color:var(--ink)}
+.trend{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
+.trend div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;min-width:0}
+.trend i{display:block;width:100%;max-width:34px;background:#b7d9d5;border-radius:4px 4px 0 0}
+.trend div.on i{background:var(--accent)}
+.trend span{font-size:11px;color:var(--sub);margin-top:4px}
+.trend em{font-style:normal;font-size:11px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}
+td.r,th.r{text-align:right}
+.tablewrap{overflow-x:auto}
+.chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0;white-space:nowrap}
+.chip.o{background:#fef3c7;color:var(--accent2)}
+.search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.search input{border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;width:220px}
+.empty{color:var(--sub);padding:24px;text-align:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 12px;font:inherit;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--accent);color:#fff}
+a{color:var(--accent)}
+footer{color:var(--sub);font-size:12px;text-align:center;margin-top:28px}
+@media(max-width:560px){.row{grid-template-columns:96px 1fr auto}.tabs button{padding:8px 11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+  </header>
+  <div class="bar">
+    <nav class="tabs" id="tabs">
+      <button data-tab="overview">全体</button>
+      <button data-tab="store">店舗別</button>
+      <button data-tab="person">個人</button>
+      <button data-tab="rank">成績表</button>
+    </nav>
+    <div class="month">
+      <button data-act="prev" aria-label="前の月">‹</button>
+      <select id="month"></select>
+      <button data-act="next" aria-label="次の月">›</button>
+    </div>
+  </div>
+  <div class="meta"><span id="updated">読み込み中です</span><button class="btn" data-act="reload">更新</button></div>
+  <div id="msg"></div>
+  <main id="main"><div class="empty">スプレッドシートから集計しています。</div></main>
+  <footer id="footer"></footer>
+</div>
+
+<script>
+/* ===== 設定(ここだけ書き換えれば動きます) ===== */
+const CONFIG = {
+  TITLE: 'バリューチェーン実績',
+  SUBTITLE: 'アシスト営業の月次サマリー',
+  SHEET_ID: '1Ur39qZ-gjfgRCirOnPmMu4DDSYZQuagYwXaVlZmzKyo', // 回答スプレッドシートのID
+  RESPONSES_GID: '110920360',  // 「フォームの回答 1」タブのgid
+  MASTER_GID: '',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
+  REFRESH_SEC: 60,             // 自動更新の間隔(秒)
+  SHOW_AMOUNT: true,           // 金額を表示するか
+  SHOW_CONTRACT_LINK: true,    // 個人画面に契約書面リンクを出すか
+  FOOTER: ''
+};
+/* ============================================== */
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const half = s => String(s ?? '').replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+const fmtN = n => Number(n).toLocaleString('ja-JP');
+
+const state = { rows: [], master: new Map(), hasMaster: false, tab: 'overview', month: 'all', empId: '', rankBy: 'count', demo: false };
+try { state.empId = localStorage.getItem('vc_emp') || ''; } catch (e) {}
+const qs = new URLSearchParams(location.search);
+if (qs.get('id')) state.empId = qs.get('id');
+if (qs.get('tab')) state.tab = qs.get('tab');
+
+/* ---------- 取得・整形 ---------- */
+function parseCsv(text) {
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); out.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+async function fetchTable(gid) {
+  const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}&_=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('スプレッドシートを取得できません (HTTP ' + res.status + ')');
+  return parseCsv(await res.text());
+}
+function normId(v) {
+  const s = half(v).trim();
+  return /^\d+$/.test(s) ? String(Number(s)) : s;
+}
+function parseDate(s) {
+  const m = half(s).match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+}
+function buildRows(table) {
+  const head = (table[0] || []).map(h => String(h).trim());
+  const ix = k => head.findIndex(h => h.includes(k));
+  const c = { ts: ix('タイムスタンプ'), id: ix('社員番号'), date: ix('報告日'), content: ix('アシスト内容'),
+    io: ix('社内外'), size: ix('サイズ'), amt: ix('アシスト金額'), detail: ix('アシスト詳細'), link: ix('契約書面') };
+  if (c.id < 0 || c.content < 0) throw new Error('回答シートの見出し(社員番号・アシスト内容)が読み取れません。シートの共有設定とgidを確認してください。');
+  const g = (r, i) => (i >= 0 ? (r[i] || '').trim() : '');
+  const rows = [];
+  for (const r of table.slice(1)) {
+    const id = normId(g(r, c.id)), content = g(r, c.content).replace(/輛/g, '輌');
+    if (!id && !content) continue;
+    const dt = parseDate(g(r, c.date)) || parseDate(g(r, c.ts));
+    const amt = Number(half(g(r, c.amt)).replace(/[^\d.-]/g, '')) || 0;
+    rows.push({
+      id, content: content || '(未入力)', io: g(r, c.io), size: g(r, c.size), amt,
+      detail: g(r, c.detail), link: g(r, c.link), dt,
+      ym: dt ? dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') : ''
+    });
+  }
+  return rows.sort((a, b) => (b.dt || 0) - (a.dt || 0));
+}
+function buildMaster(table) {
+  const m = new Map(); if (!table || !table.length) return m;
+  const head = table[0].map(h => String(h).trim());
+  const ix = (...ks) => head.findIndex(h => ks.some(k => h.includes(k)));
+  const ci = ix('社員番号'), cn = ix('氏名', '名前'), cs = ix('店舗', '拠点', '部署');
+  if (ci < 0) return m;
+  for (const r of table.slice(1)) {
+    const id = normId(r[ci]); if (!id) continue;
+    m.set(id, { name: cn >= 0 ? (r[cn] || '').trim() : '', store: cs >= 0 ? (r[cs] || '').trim() : '' });
+  }
+  return m;
+}
+const nameOf = id => state.master.get(id)?.name || '';
+const storeOf = id => state.master.get(id)?.store || '未登録';
+const label = id => nameOf(id) ? `${nameOf(id)}(${id})` : id;
+
+/* ---------- 集計 ---------- */
+const filtered = () => state.month === 'all' ? state.rows : state.rows.filter(r => r.ym === state.month);
+function group(rows, keyFn) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = keyFn(r), o = m.get(k) || { key: k, count: 0, amt: 0, ids: new Set(), rows: [] };
+    o.count++; o.amt += r.amt; o.ids.add(r.id); o.rows.push(r); m.set(k, o);
+  }
+  return [...m.values()];
+}
+const months = () => [...new Set(state.rows.map(r => r.ym).filter(Boolean))].sort().reverse();
+const monthLabel = ym => ym === 'all' ? '全期間' : ym.replace('-', '年') + '月';
+
+/* ---------- 描画 ---------- */
+const amtText = n => CONFIG.SHOW_AMOUNT ? yen(n) : '';
+function kpi(l, v, s = '') { return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`; }
+function bars(list, fmtRight) {
+  if (!list.length) return '<div class="empty">データがありません</div>';
+  const max = Math.max(...list.map(x => x.count)) || 1;
+  return list.map(x => `<div class="row"><span>${esc(x.key || '未入力')}</span><span class="t"><i style="width:${x.count / max * 100}%"></i></span><span class="n">${fmtRight(x)}</span></div>`).join('');
+}
+const rightFmt = x => `<b>${fmtN(x.count)}</b>件` + (CONFIG.SHOW_AMOUNT && x.amt ? ` / ${yen(x.amt)}` : '');
+
+function viewOverview() {
+  const rows = filtered();
+  if (!rows.length) return '<div class="card empty">この期間の報告はまだありません。</div>';
+  const total = rows.reduce((s, r) => s + r.amt, 0), ids = new Set(rows.map(r => r.id));
+  const inh = rows.filter(r => r.io === '自社').length, out = rows.filter(r => r.io === '他社').length;
+  const byContent = group(rows, r => r.content).sort((a, b) => b.count - a.count);
+  const bySize = group(rows.filter(r => r.size), r => r.size).sort((a, b) => b.count - a.count);
+  const byIo = group(rows, r => r.io || '(社内外なし)').sort((a, b) => b.count - a.count);
+  const ms = months().slice().reverse(), byM = new Map(group(state.rows, r => r.ym).map(g => [g.key, g.count]));
+  const mx = Math.max(...ms.map(m => byM.get(m) || 0), 1);
+  return `<div class="grid kpis">
+    ${kpi('報告件数', fmtN(rows.length) + '件', monthLabel(state.month))}
+    ${CONFIG.SHOW_AMOUNT ? kpi('アシスト金額(入力分)', yen(total), '金額が入力された報告の合計') : ''}
+    ${kpi('報告者数', fmtN(ids.size) + '名', '1件以上報告した人')}
+    ${kpi('自社 / 他社', `${fmtN(inh)} / ${fmtN(out)}`, '社内外の入力があるもの')}
+  </div>
+  <div class="grid two">
+    <div class="card"><h2>アシスト内容別</h2>${bars(byContent, rightFmt)}</div>
+    <div class="card"><h2>月別の報告件数</h2><div class="trend" id="trend">${ms.map(m => `<div data-ym="${m}" class="${m === state.month ? 'on' : ''}" title="${monthLabel(m)}"><em>${byM.get(m) || 0}</em><i style="height:${(byM.get(m) || 0) / mx * 85}%"></i><span>${+m.slice(5)}月</span></div>`).join('')}</div></div>
+    <div class="card"><h2>社内外</h2>${bars(byIo, rightFmt)}</div>
+    <div class="card"><h2>サイズ別</h2>${bars(bySize, rightFmt)}</div>
+  </div>`;
+}
+function viewStore() {
+  if (!state.hasMaster) return '<div class="card empty">社員マスタが未設定のため、店舗別の集計はできません。<br>README の手順で「社員マスタ」タブを作成し、CONFIG.MASTER_GID を設定してください。</div>';
+  const rows = filtered();
+  if (!rows.length) return '<div class="card empty">この期間の報告はまだありません。</div>';
+  const list = group(rows, r => storeOf(r.id)).sort((a, b) => b.count - a.count);
+  const staff = new Map(); for (const v of state.master.values()) staff.set(v.store, (staff.get(v.store) || 0) + 1);
+  return `<div class="card tablewrap"><table><thead><tr><th>店舗</th><th class="r">件数</th>${CONFIG.SHOW_AMOUNT ? '<th class="r">金額</th>' : ''}<th class="r">報告者 / 在籍</th><th class="r">1人あたり</th><th>内容の内訳</th></tr></thead><tbody>
+  ${list.map(s => {
+    const top = group(s.rows, r => r.content).sort((a, b) => b.count - a.count).slice(0, 4);
+    const n = staff.get(s.key);
+    return `<tr><td><b>${esc(s.key)}</b></td><td class="r">${fmtN(s.count)}</td>${CONFIG.SHOW_AMOUNT ? `<td class="r">${yen(s.amt)}</td>` : ''}<td class="r">${s.ids.size}${n ? ' / ' + n : ''}</td><td class="r">${(s.count / (n || s.ids.size)).toFixed(1)}</td><td>${top.map(t => `<span class="chip">${esc(t.key)} ${t.count}</span>`).join('')}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function viewPerson() {
+  const form = `<form class="search" id="pform"><input id="empId" inputmode="numeric" placeholder="社員番号を入力" value="${esc(state.empId)}" autocomplete="off"><button class="btn primary" type="submit">表示</button></form>`;
+  if (!state.empId) return `<div class="card">${form}<div class="empty">社員番号を入力すると、あなたの報告が一覧で表示されます。</div></div>`;
+  const id = normId(state.empId);
+  const all = state.rows.filter(r => r.id === id), rows = all.filter(r => state.month === 'all' || r.ym === state.month);
+  if (!all.length) return `<div class="card">${form}<div class="empty">社員番号「${esc(id)}」の報告は見つかりませんでした。</div></div>`;
+  const by = group(rows, r => r.content).sort((a, b) => b.count - a.count);
+  const total = rows.reduce((s, r) => s + r.amt, 0);
+  const head = `<div class="card">${form}<div><b style="font-size:18px">${esc(label(id))}</b>${state.hasMaster && nameOf(id) ? ` <span class="chip">${esc(storeOf(id))}</span>` : ''}</div></div>`;
+  const kp = `<div class="grid kpis" style="margin-top:12px">${kpi('報告件数', fmtN(rows.length) + '件', monthLabel(state.month))}${CONFIG.SHOW_AMOUNT ? kpi('アシスト金額(入力分)', yen(total)) : ''}${kpi('累計(全期間)', fmtN(all.length) + '件')}</div>`;
+  const chips = by.length ? `<div style="margin:12px 0 0">${by.map(b => `<span class="chip">${esc(b.key)} ${b.count}</span>`).join('')}</div>` : '';
+  const table = rows.length ? `<div class="card tablewrap" style="margin-top:12px"><table><thead><tr><th>報告日時</th><th>アシスト内容</th><th>社内外</th><th>サイズ</th>${CONFIG.SHOW_AMOUNT ? '<th class="r">金額</th>' : ''}<th>詳細</th>${CONFIG.SHOW_CONTRACT_LINK ? '<th>契約書面</th>' : ''}</tr></thead><tbody>
+    ${rows.map(r => `<tr><td style="white-space:nowrap">${r.dt ? `${r.dt.getFullYear()}/${r.dt.getMonth() + 1}/${r.dt.getDate()} ${String(r.dt.getHours()).padStart(2, '0')}:${String(r.dt.getMinutes()).padStart(2, '0')}` : ''}</td><td>${esc(r.content)}</td><td>${r.io ? `<span class="chip${r.io === '他社' ? ' o' : ''}">${esc(r.io)}</span>` : ''}</td><td>${esc(r.size)}</td>${CONFIG.SHOW_AMOUNT ? `<td class="r">${r.amt ? yen(r.amt) : ''}</td>` : ''}<td>${esc(r.detail)}</td>${CONFIG.SHOW_CONTRACT_LINK ? `<td>${/^https?:\/\//.test(r.link) ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">開く</a>` : ''}</td>` : ''}</tr>`).join('')}
+    </tbody></table></div>` : '<div class="card empty" style="margin-top:12px">この期間の報告はありません。</div>';
+  return head + kp + (chips ? `<div class="card" style="margin-top:12px"><h2>内容別</h2>${chips}</div>` : '') + table;
+}
+function viewRank() {
+  const rows = filtered();
+  if (!rows.length) return '<div class="card empty">この期間の報告はまだありません。</div>';
+  const key = state.rankBy;
+  const list = group(rows, r => r.id).sort((a, b) => (b[key] - a[key]) || (b.count - a.count));
+  const max = Math.max(...list.map(x => x[key])) || 1;
+  const toggle = CONFIG.SHOW_AMOUNT ? `<div class="seg" style="margin-bottom:12px"><button data-rank="count" class="${key === 'count' ? 'on' : ''}">件数順</button><button data-rank="amt" class="${key === 'amt' ? 'on' : ''}">金額順</button></div>` : '';
+  return `<div class="card">${toggle}<div class="tablewrap"><table><thead><tr><th>順位</th><th>氏名(社員番号)</th>${state.hasMaster ? '<th>店舗</th>' : ''}<th class="r">件数</th>${CONFIG.SHOW_AMOUNT ? '<th class="r">金額</th>' : ''}<th style="width:22%"></th></tr></thead><tbody>
+  ${list.map((x, i) => `<tr><td>${i + 1}</td><td><a href="#" data-person="${esc(x.key)}">${esc(label(x.key))}</a></td>${state.hasMaster ? `<td>${esc(storeOf(x.key))}</td>` : ''}<td class="r">${fmtN(x.count)}</td>${CONFIG.SHOW_AMOUNT ? `<td class="r">${x.amt ? yen(x.amt) : ''}</td>` : ''}<td><div class="row" style="grid-template-columns:1fr;margin:0"><span class="t"><i style="width:${x[key] / max * 100}%"></i></span></div></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+  const sel = $('#month'), ms = months();
+  sel.innerHTML = `<option value="all">全期間</option>` + ms.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+  sel.value = state.month;
+  $('#main').innerHTML = ({ overview: viewOverview, store: viewStore, person: viewPerson, rank: viewRank }[state.tab] || viewOverview)();
+}
+
+/* ---------- 読み込み ---------- */
+function demoData() {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const contents = ['車輌買取', '車輌販売', '部品販売', '車検', '板金塗装', '整備', '架修架装', 'リース'];
+  const names = ['青木 一郎', '井上 花子', '上田 健', '遠藤 美咲', '大野 翔', '加藤 愛', '木村 誠', '工藤 純', '小林 優', '佐藤 学', '清水 凛', '鈴木 大地'];
+  const stores = ['本店', '東店', '西店'];
+  const master = new Map(names.map((n, i) => [String(101 + i), { name: n, store: stores[i % 3] }]));
+  const rows = [];
+  for (let i = 0; i < 160; i++) {
+    const dt = new Date(2026, Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 27), 9 + Math.floor(rnd() * 9), Math.floor(rnd() * 60));
+    const content = pick(contents), amt = ['車輌買取', 'リース'].includes(content) && rnd() > .4 ? pick([40000, 100000, 250000]) : 0;
+    rows.push({ id: String(101 + Math.floor(rnd() * names.length)), content, io: content === '車輌買取' ? '' : pick(['自社', '他社']), size: pick(['小型', '中型', '大型', '']), amt, detail: rnd() > .5 ? 'デモ-' + (1000 + i) : '', link: '', dt, ym: dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') });
+  }
+  return { rows: rows.sort((a, b) => b.dt - a.dt), master };
+}
+let loading = false;
+async function load(auto) {
+  if (loading) return; loading = true;
+  try {
+    if (qs.has('demo')) {
+      const d = demoData(); state.rows = d.rows; state.master = d.master; state.hasMaster = true; state.demo = true;
+      $('#msg').innerHTML = '<div class="notice">デモデータを表示中です(実際のスプレッドシートは読み込んでいません)。</div>';
+    } else {
+      const [resp, mt] = await Promise.all([fetchTable(CONFIG.RESPONSES_GID), CONFIG.MASTER_GID ? fetchTable(CONFIG.MASTER_GID).catch(() => null) : null]);
+      state.rows = buildRows(resp);
+      const m = buildMaster(mt); if (m.size) { state.master = m; state.hasMaster = true; }
+      $('#msg').innerHTML = CONFIG.MASTER_GID && !state.hasMaster ? '<div class="notice">社員マスタを読み込めませんでした。氏名・店舗なしで表示しています。</div>' : '';
+    }
+    if (state.month !== 'all' && !months().includes(state.month)) state.month = 'all';
+    if (!auto && state.month === 'all' && months().length) state.month = months()[0];
+    $('#updated').textContent = '最終更新 ' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + (CONFIG.REFRESH_SEC ? `(${CONFIG.REFRESH_SEC}秒ごとに自動更新)` : '');
+    if (!(auto && document.activeElement && document.activeElement.id === 'empId')) render();
+  } catch (e) {
+    $('#msg').innerHTML = `<div class="notice err">${esc(e.message || e)}${state.rows.length ? '<br>前回取得したデータを表示しています。' : ''}</div>`;
+    if (!state.rows.length) $('#main').innerHTML = '';
+    $('#updated').textContent = '更新に失敗しました';
+  } finally { loading = false; }
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a,[data-ym]'); if (!t) return;
+  if (t.dataset.tab) { state.tab = t.dataset.tab; render(); }
+  else if (t.dataset.act === 'reload') load(false);
+  else if (t.dataset.act === 'prev' || t.dataset.act === 'next') {
+    const list = ['all', ...months()], i = list.indexOf(state.month);
+    const n = t.dataset.act === 'prev' ? i + 1 : i - 1;
+    if (n >= 0 && n < list.length) { state.month = list[n]; render(); }
+  }
+  else if (t.dataset.rank) { state.rankBy = t.dataset.rank; render(); }
+  else if (t.dataset.ym) { state.month = t.dataset.ym; render(); }
+  else if (t.dataset.person) { e.preventDefault(); state.empId = t.dataset.person; state.tab = 'person'; render(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'pform') return; e.preventDefault();
+  state.empId = $('#empId').value.trim();
+  try { localStorage.setItem('vc_emp', state.empId); } catch (er) {}
+  render();
+});
+$('#month').addEventListener('change', e => { state.month = e.target.value; render(); });
+
+document.title = CONFIG.TITLE; $('#title').textContent = CONFIG.TITLE; $('#subtitle').textContent = CONFIG.SUBTITLE; $('#footer').textContent = CONFIG.FOOTER;
+load(false);
+if (CONFIG.REFRESH_SEC > 0) setInterval(() => { if (!document.hidden) load(true); }, CONFIG.REFRESH_SEC * 1000);
+</script>
+</body>
+</html>
