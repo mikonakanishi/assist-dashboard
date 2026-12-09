@@ -6,75 +6,78 @@
 <title>バリューチェーン実績</title>
 <style>
 :root{
-  color-scheme:dark;
-  --bg:#0d1220; --card:#171f33; --ink:#e9edf5; --sub:#97a3ba; --line:#27314b;
-  --accent:#f6c945; --accent-ink:#1a1506; --accent-soft:rgba(246,201,69,.14);
-  --bar:#4d6aa3; --blue:#7cc4f5; --warn:#f87171;
+  color-scheme:light;
+  --bg:#e6e6e8; --card:#f6f6f7; --navy:#2a2f52; --navy-deep:#1f2340;
+  --ink:#222845; --sub:#656b80; --line:#d3d4db;
+  --gold:#b99c55; --gold-ink:#6b5520; --gold-soft:rgba(185,156,85,.2);
+  --slate:#5d6479; --warn:#b42318;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);background-image:radial-gradient(1100px 420px at 50% -180px,#1c2850 0,rgba(13,18,32,0) 70%);background-repeat:no-repeat;color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:15px;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:15px;line-height:1.55}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px 48px}
-header{padding:24px 0 8px}
-h1{margin:0;font-size:22px;letter-spacing:.02em}
-h1::before{content:"";display:inline-block;width:5px;height:20px;background:var(--accent);border-radius:3px;margin-right:10px;vertical-align:-3px}
-.subtitle{color:var(--sub);margin:2px 0 0 15px;font-size:13px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0}
-.tabs{display:flex;gap:4px;background:#111827;border:1px solid var(--line);padding:4px;border-radius:10px}
-.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:8px;font:inherit;color:var(--sub);cursor:pointer}
-.tabs button:hover{color:var(--ink)}
-.tabs button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+/* 画面いっぱいに広がるネイビーのタイトル帯 */
+header{background:var(--navy);clip-path:inset(0 -100vmax);box-shadow:0 0 0 100vmax var(--navy);padding:22px 0 20px;margin-bottom:6px}
+h1{margin:0;font-size:23px;letter-spacing:.04em;color:#fff}
+h1::before{content:"";display:inline-block;width:5px;height:20px;background:var(--gold);border-radius:2px;margin-right:12px;vertical-align:-3px}
+.subtitle{color:#c3c8dc;margin:3px 0 0 17px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:18px 0 14px}
+.tabs{display:flex;gap:4px;background:var(--navy);padding:4px;border-radius:10px}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:8px;font:inherit;color:#c3c8dc;cursor:pointer}
+.tabs button:hover{color:#fff}
+.tabs button.on{background:var(--gold);color:var(--navy-deep);font-weight:700}
 .month{display:flex;align-items:center;gap:6px}
-.month button,.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
-.month button:hover,.btn:hover{border-color:var(--accent)}
-.month select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.month button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.month button:hover,.btn:hover{border-color:var(--gold)}
+.month select{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.btn.primary:hover{background:var(--navy-deep);border-color:var(--gold)}
 .meta{display:flex;gap:10px;align-items:center;color:var(--sub);font-size:12px;margin-bottom:8px;flex-wrap:wrap}
-.notice{background:var(--accent-soft);border:1px solid rgba(246,201,69,.35);color:#f3d77e;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
-.notice.err{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:#fca5a5}
+.notice{background:var(--gold-soft);border:1px solid rgba(185,156,85,.55);color:var(--gold-ink);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.notice.err{background:#fdecea;border-color:#f5b5ae;color:var(--warn)}
 .grid{display:grid;gap:12px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.kpi{border-top:3px solid var(--line)}
-.kpi:first-child{border-top-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(31,35,64,.1)}
+.kpi{border-top:3px solid transparent}
+.kpi:first-child{border-top-color:var(--gold)}
 .kpi .l{color:var(--sub);font-size:12px}
-.kpi .v{font-size:26px;font-weight:700;margin-top:2px;color:var(--accent)}
+.kpi .v{display:inline-block;font-size:26px;font-weight:700;margin-top:2px;color:var(--navy);background:linear-gradient(transparent 62%,rgba(185,156,85,.55) 62%)}
 .kpi .s{color:var(--sub);font-size:12px}
 .two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
-h2{font-size:15px;margin:0 0 12px}
+h2{font-size:15px;margin:0 0 12px;color:var(--navy)}
 .row{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13px}
-.row .t{height:10px;background:#222c45;border-radius:5px;overflow:hidden}
-.row .t i{display:block;height:100%;background:var(--bar);border-radius:5px}
-.row.top .t i{background:var(--accent)}
+.row .t{height:10px;background:#dcdde3;border-radius:5px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--slate);border-radius:5px}
+.row.top .t i{background:var(--gold)}
 .row .n{text-align:right;white-space:nowrap;color:var(--sub)}
 .row .n b{color:var(--ink)}
 .trend{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
 .trend div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;min-width:0}
-.trend i{display:block;width:100%;max-width:34px;background:#34456b;border-radius:4px 4px 0 0}
-.trend div:hover i{background:#4a5f8f}
-.trend div.on i{background:var(--accent)}
-.trend div.on em,.trend div.on span{color:var(--accent);font-weight:700}
+.trend i{display:block;width:100%;max-width:34px;background:#aeb3c4;border-radius:4px 4px 0 0}
+.trend div:hover i{background:#8f96ac}
+.trend div.on i{background:var(--gold)}
+.trend div.on em,.trend div.on span{color:var(--navy);font-weight:700}
 .trend span{font-size:11px;color:var(--sub);margin-top:4px}
 .trend em{font-style:normal;font-size:11px;color:var(--sub)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}
-tbody tr:hover td{background:rgba(255,255,255,.025)}
+tbody tr:hover td{background:rgba(42,47,82,.045)}
 td.r,th.r{text-align:right}
-td.top{color:var(--accent);font-weight:700}
+td.top{color:#8a6d2b;font-weight:700}
 .tablewrap{overflow-x:auto}
-.chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0;white-space:nowrap}
-.chip.o{background:rgba(124,196,245,.14);color:var(--blue)}
+.chip{display:inline-block;background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0;white-space:nowrap}
+.chip.o{background:rgba(93,100,121,.16);color:#3d445c}
 button.chip{border:1px solid transparent;font:inherit;font-size:12px;cursor:pointer;padding:3px 11px}
-button.chip:hover{border-color:var(--accent)}
-.chip.sel{background:var(--accent);color:var(--accent-ink);font-weight:700}
+button.chip:hover{border-color:var(--gold)}
+.chip.sel{background:var(--navy);color:#fff;font-weight:700}
 .search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.search input{border:1px solid var(--line);background:#111827;color:var(--ink);border-radius:8px;padding:9px 12px;font:inherit;width:220px}
-.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search input{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 12px;font:inherit;width:220px}
+.search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(185,156,85,.3)}
 .empty{color:var(--sub);padding:24px;text-align:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:var(--card);padding:6px 12px;font:inherit;cursor:pointer;color:var(--sub)}
-.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
-a{color:var(--accent)}
+.seg button{border:0;background:#fff;padding:6px 12px;font:inherit;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--navy);color:#fff;font-weight:700}
+a{color:#34479a}
 footer{color:var(--sub);font-size:12px;text-align:center;margin-top:28px}
 @media(max-width:560px){.row{grid-template-columns:96px 1fr auto}.tabs button{padding:8px 11px}}
 </style>
@@ -111,7 +114,7 @@ const CONFIG = {
   SUBTITLE: 'アシスト営業の月次サマリー',
   SHEET_ID: '1Ur39qZ-gjfgRCirOnPmMu4DDSYZQuagYwXaVlZmzKyo', // 回答スプレッドシートのID
   RESPONSES_GID: '110920360',  // 「フォームの回答 1」タブのgid
-  MASTER_GID: '270874798',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
+  MASTER_GID: '',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
   REFRESH_SEC: 60,             // 自動更新の間隔(秒)
   SHOW_AMOUNT: true,           // 金額を表示するか
   SHOW_CONTRACT_LINK: true,    // 個人画面に契約書面リンクを出すか
