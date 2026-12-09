@@ -52,6 +52,9 @@ td.r,th.r{text-align:right}
 .tablewrap{overflow-x:auto}
 .chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0;white-space:nowrap}
 .chip.o{background:#fef3c7;color:var(--accent2)}
+button.chip{border:1px solid transparent;font:inherit;font-size:12px;cursor:pointer;padding:3px 11px}
+button.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--accent);color:#fff}
 .search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .search input{border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;width:220px}
 .empty{color:var(--sub);padding:24px;text-align:center}
@@ -95,7 +98,7 @@ const CONFIG = {
   SUBTITLE: 'アシスト営業の月次サマリー',
   SHEET_ID: '1Ur39qZ-gjfgRCirOnPmMu4DDSYZQuagYwXaVlZmzKyo', // 回答スプレッドシートのID
   RESPONSES_GID: '110920360',  // 「フォームの回答 1」タブのgid
-  MASTER_GID: '270874798',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
+  MASTER_GID: '',              // 「社員マスタ」タブのgid(未設定なら氏名・店舗なしで動作)
   REFRESH_SEC: 60,             // 自動更新の間隔(秒)
   SHOW_AMOUNT: true,           // 金額を表示するか
   SHOW_CONTRACT_LINK: true,    // 個人画面に契約書面リンクを出すか
@@ -109,7 +112,7 @@ const half = s => String(s ?? '').replace(/[！-～]/g, c => String.fromCharCode
 const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
 const fmtN = n => Number(n).toLocaleString('ja-JP');
 
-const state = { rows: [], master: new Map(), hasMaster: false, tab: 'overview', month: 'all', empId: '', rankBy: 'count', demo: false };
+const state = { rows: [], master: new Map(), hasMaster: false, tab: 'overview', month: 'all', empId: '', rankBy: 'count', demo: false, contentFilter: '' };
 try { state.empId = localStorage.getItem('vc_emp') || ''; } catch (e) {}
 const qs = new URLSearchParams(location.search);
 if (qs.get('id')) state.empId = qs.get('id');
@@ -262,12 +265,14 @@ function viewPerson() {
   const all = state.rows.filter(r => r.id === id), rows = all.filter(r => state.month === 'all' || r.ym === state.month);
   if (!all.length) return `<div class="card">${form}<div class="empty">社員番号「${esc(id)}」の報告は見つかりませんでした。</div></div>`;
   const by = group(rows, r => r.content).sort((a, b) => b.count - a.count);
-  const total = rows.reduce((s, r) => s + r.amt, 0);
-  const head = `<div class="card">${form}<div><b style="font-size:18px">${esc(label(id))}</b>${state.hasMaster && nameOf(id) ? ` <span class="chip">${esc(storeOf(id))}</span>` : ''}</div></div>`;
-  const kp = `<div class="grid kpis" style="margin-top:12px">${kpi('報告件数', fmtN(rows.length) + '件', monthLabel(state.month))}${CONFIG.SHOW_AMOUNT ? kpi('アシスト金額(入力分)', yen(total)) : ''}${kpi('累計(全期間)', fmtN(all.length) + '件')}</div>`;
-  const chips = by.length ? `<div style="margin:12px 0 0">${by.map(b => `<span class="chip">${esc(b.key)} ${b.count}</span>`).join('')}</div>` : '';
-  const table = rows.length ? `<div class="card tablewrap" style="margin-top:12px"><table><thead><tr><th>報告日時</th><th>アシスト内容</th><th>社内外</th><th>サイズ</th>${CONFIG.SHOW_AMOUNT ? '<th class="r">金額</th>' : ''}<th>詳細</th>${CONFIG.SHOW_CONTRACT_LINK ? '<th>契約書面</th>' : ''}</tr></thead><tbody>
-    ${rows.map(r => `<tr><td style="white-space:nowrap">${r.dt ? `${r.dt.getFullYear()}/${r.dt.getMonth() + 1}/${r.dt.getDate()} ${String(r.dt.getHours()).padStart(2, '0')}:${String(r.dt.getMinutes()).padStart(2, '0')}` : ''}</td><td>${esc(r.content)}</td><td>${r.io ? `<span class="chip${r.io === '他社' ? ' o' : ''}">${esc(r.io)}</span>` : ''}</td><td>${esc(r.size)}</td>${CONFIG.SHOW_AMOUNT ? `<td class="r">${r.amt ? yen(r.amt) : ''}</td>` : ''}<td>${esc(r.detail)}</td>${CONFIG.SHOW_CONTRACT_LINK ? `<td>${/^https?:\/\//.test(r.link) ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">開く</a>` : ''}</td>` : ''}</tr>`).join('')}
+  const sel = by.some(b => b.key === state.contentFilter) ? state.contentFilter : '';
+  const shown = sel ? rows.filter(r => r.content === sel) : rows;
+  const total = shown.reduce((s, r) => s + r.amt, 0);
+  const head =`<div class="card">${form}<div><b style="font-size:18px">${esc(label(id))}</b>${state.hasMaster && nameOf(id) ? ` <span class="chip">${esc(storeOf(id))}</span>` : ''}</div></div>`;
+  const kp = `<div class="grid kpis" style="margin-top:12px">${kpi('報告件数', fmtN(shown.length) + '件', monthLabel(state.month) + (sel ? ' / ' + esc(sel) : ''))}${CONFIG.SHOW_AMOUNT ? kpi('アシスト金額(入力分)', yen(total)) : ''}${kpi('累計(全期間)', fmtN(all.length) + '件')}</div>`;
+  const chips = by.length ? `<div style="margin:12px 0 0"><button class="chip${sel ? '' : ' sel'}" data-content="">すべて ${rows.length}</button>${by.map(b => `<button class="chip${b.key === sel ? ' sel' : ''}" data-content="${esc(b.key)}">${esc(b.key)} ${b.count}</button>`).join('')}</div>` : '';
+  const table = shown.length ? `<div class="card tablewrap" style="margin-top:12px"><table><thead><tr><th>報告日時</th><th>アシスト内容</th><th>社内外</th><th>サイズ</th>${CONFIG.SHOW_AMOUNT ? '<th class="r">金額</th>' : ''}<th>詳細</th>${CONFIG.SHOW_CONTRACT_LINK ? '<th>契約書面</th>' : ''}</tr></thead><tbody>
+    ${shown.map(r => `<tr><td style="white-space:nowrap">${r.dt ? `${r.dt.getFullYear()}/${r.dt.getMonth() + 1}/${r.dt.getDate()} ${String(r.dt.getHours()).padStart(2, '0')}:${String(r.dt.getMinutes()).padStart(2, '0')}` : ''}</td><td>${esc(r.content)}</td><td>${r.io ? `<span class="chip${r.io === '他社' ? ' o' : ''}">${esc(r.io)}</span>` : ''}</td><td>${esc(r.size)}</td>${CONFIG.SHOW_AMOUNT ? `<td class="r">${r.amt ? yen(r.amt) : ''}</td>` : ''}<td>${esc(r.detail)}</td>${CONFIG.SHOW_CONTRACT_LINK ? `<td>${/^https?:\/\//.test(r.link) ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">開く</a>` : ''}</td>` : ''}</tr>`).join('')}
     </tbody></table></div>` : '<div class="card empty" style="margin-top:12px">この期間の報告はありません。</div>';
   return head + kp + (chips ? `<div class="card" style="margin-top:12px"><h2>内容別</h2>${chips}</div>` : '') + table;
 }
@@ -342,11 +347,12 @@ document.addEventListener('click', e => {
   }
   else if (t.dataset.rank) { state.rankBy = t.dataset.rank; render(); }
   else if (t.dataset.ym) { state.month = t.dataset.ym; render(); }
+  else if (t.dataset.content !== undefined) { state.contentFilter = (state.contentFilter === t.dataset.content ? '' : t.dataset.content); render(); }
   else if (t.dataset.person) { e.preventDefault(); state.empId = t.dataset.person; state.tab = 'person'; render(); }
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'pform') return; e.preventDefault();
-  state.empId = $('#empId').value.trim();
+  state.empId = $('#empId').value.trim(); state.contentFilter = '';
   try { localStorage.setItem('vc_emp', state.empId); } catch (er) {}
   render();
 });
